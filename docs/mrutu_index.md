@@ -84,3 +84,6 @@ A processed dataset (mrutu_processed.csv)
 A metrics summary dataset (job_posting_metrics.csv)
 
 Overall, the pipeline demonstrates a complete EVTAL workflow capable of transforming unstructured web-based job posting data into structured analytical outputs. The project successfully integrated web scraping, text preprocessing, tokenization, Named Entity Recognition, vocabulary analysis, Type-Token Ratio (0.4487) measurement, and visualization techniques to support workforce analytics and NLP-based exploration of online job market data.
+
+
+[def]: job_posting_wordcloud.png

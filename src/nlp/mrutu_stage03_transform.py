@@ -106,6 +106,7 @@ Edit your Python file to:
 # ============================================================
 
 import logging
+import re
 
 from bs4 import BeautifulSoup, Tag
 import pandas as pd
@@ -120,18 +121,35 @@ nlp = spacy.load("en_core_web_sm")
 # ============================================================
 
 
-def _get_text(element: Tag | None, strip_prefix: str = "", separator: str = "") -> str:
+def _get_text(
+    element: Tag | None,
+    strip_prefix: str = "",
+    separator: str = "",
+) -> str:
     """Return element text or 'unknown'."""
     if element is None:
         return "unknown"
 
-    text = element.get_text(separator=separator, strip=True)
+    text = element.get_text(
+        separator=separator,
+        strip=True,
+    )
 
     return text.replace(strip_prefix, "").strip() if strip_prefix else text
 
 
-def _clean_text(text: str, nlp_model: spacy.language.Language) -> str:
+def _clean_text(
+    text: str,
+    nlp_model: spacy.language.Language,
+) -> str:
     """Clean and normalize text for NLP analysis."""
+    # Remove emojis, flags, and regional indicators
+    text = re.sub(
+        r"[\U0001F1E0-\U0001FFFF]",
+        "",
+        text,
+    )
+
     text = text.lower()
 
     doc = nlp_model(text)
@@ -139,7 +157,12 @@ def _clean_text(text: str, nlp_model: spacy.language.Language) -> str:
     cleaned = " ".join(
         token.text
         for token in doc
-        if not (token.is_stop or token.is_punct or token.is_space)
+        if (
+            token.is_alpha
+            and not token.is_stop
+            and not token.is_punct
+            and not token.is_space
+        )
     )
 
     return cleaned
