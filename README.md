@@ -15,7 +15,7 @@
 
 Author: Agnes Mrutu
 
-Date: 2026 November
+Date: 2026 November, 28th
 
 Sixth project in the Web Mining and Applied NLP course.
 
@@ -26,7 +26,7 @@ The goal is to retrieve HTML,
 validate document structure,
 extract and clean text,
 engineer NLP features,
-visualize patterns, note: a specific modifiecation was made to increase visual resolutions by changing DPI to 300
+visualize patterns, **note: a specific modifiecation was made to increase visual resolutions by changing DPI to 300**
 and persist the results.
 
 The project extends the EVTL approach
