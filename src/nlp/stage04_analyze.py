@@ -117,8 +117,8 @@ def _plot_top_tokens(
     # Adjust layout to prevent clipping of labels and title
     plt.tight_layout()
 
-    # Save the figure to the specified output path with a resolution of 150 DPI.
-    plt.savefig(output_path, dpi=150)
+    # Save the figure to the specified output path with a resolution of 300 DPI.
+    plt.savefig(output_path, dpi=300)
 
     # After saving, close the figure to free up memory and avoid displaying it in interactive environments.
     plt.close()
@@ -175,8 +175,8 @@ def _plot_wordcloud(
     # Adjust layout to prevent clipping of labels and title
     plt.tight_layout()
 
-    # Save the figure to the specified output path with a resolution of 150 DPI.
-    plt.savefig(output_path, dpi=150)
+    # Save the figure to the specified output path with a resolution of 300 DPI.
+    plt.savefig(output_path, dpi=300)
 
     # After saving, close the figure to free up memory and avoid displaying it in interactive environments.
     plt.close()
@@ -259,7 +259,7 @@ def run_analyze(
     _plot_top_tokens(
         tokens=tokens,
         top_n=top_n,
-        output_path=output_dir / "case_top_tokens.png",
+        output_path=output_dir / "modified_case_top_tokens.png",
         title=f"Top {top_n} Tokens: {title}",
         LOG=LOG,
     )
@@ -281,7 +281,7 @@ def run_analyze(
 
     _plot_wordcloud(
         text=tokens_str,
-        output_path=output_dir / "case_wordcloud.png",
+        output_path=output_dir / "modified_case_wordcloud.png",
         title=f"Word Cloud: {title}",
         LOG=LOG,
     )
