@@ -26,7 +26,7 @@ The goal is to retrieve HTML,
 validate document structure,
 extract and clean text,
 engineer NLP features,
-visualize patterns,
+visualize patterns, note: a specific modifiecation was made to increase visual resolutions by changing DPI to 300
 and persist the results.
 
 The project extends the EVTL approach
@@ -172,8 +172,8 @@ The following files are created:
 - `project.log` - pipeline execution log.
 - `data/raw/case_raw.html` - original HTML document.
 - `data/processed/case_processed.csv` - processed NLP dataset.
-- `data/processed/case_top_tokens.png` - token frequency bar chart.
-- `data/processed/case_wordcloud.png` - word cloud visualization.
+- `data/processed/modified_case_top_tokens.png` - token frequency bar chart.
+- `data/processed/modified_case_wordcloud.png` - word cloud visualization.
 
 These artifacts provide evidence of successful
 data acquisition, validation, transformation,
@@ -181,9 +181,9 @@ analysis, and persistence.
 
 ### Example Visualizations
 
-![Top Tokens](docs/images/case_top_tokens.png)
+![Top Tokens](docs/images/modified_case_top_tokens.png)
 
-![Word Cloud](docs/images/case_wordcloud.png)
+![Word Cloud](docs/images/modified_case_wordcloud.png)
 
 ## Verification
 
@@ -195,7 +195,7 @@ uv run python -m pytest
 
 ## Project Documentation
 
-The [hosted documentation site](https://denisecase.github.io/nlp-06-nlp-pipeline/)
+The [hosted documentation site](https://github.com/amrutu75/nlp-06-nlp-pipeline-custom/)
 is published using Zensical and GitHub Pages.
 
 The documentation site is used to present the project report,
