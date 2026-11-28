@@ -29,22 +29,89 @@ def run_load(
     processed_csv_path: Path,
     LOG: logging.Logger,
 ) -> None:
-    """Write DataFrame to CSV sink.
+    """Write processed job posting data and summary metrics to CSV sinks.
 
     Args:
-        df (pd.DataFrame): The DataFrame to write.
-        processed_csv_path (Path): The path to save the processed CSV file.
-        LOG (logging.Logger): The logger instance.
+        df (pd.DataFrame):
+            Analysis-ready DataFrame.
 
-    Returns:
-        None (just writes to the sink)
+        processed_csv_path (Path):
+            Output path for processed dataset.
+
+        LOG (logging.Logger):
+            Logger instance.
     """
     LOG.info("========================")
     LOG.info("STAGE 05: LOAD starting...")
     LOG.info("========================")
 
-    df.to_csv(processed_csv_path, index=False)
+    # ============================================================
+    # Save processed dataset
+    # ============================================================
 
-    # Use the privacy-conscious
-    # log_path function to log the sink path.
-    log_path(LOG, "SINK PATH", processed_csv_path)
+    df.to_csv(
+        processed_csv_path,
+        index=False,
+    )
+
+    LOG.info("Processed dataset saved.")
+
+    log_path(
+        LOG,
+        "PROCESSED DATA PATH",
+        processed_csv_path,
+    )
+
+    # ============================================================
+    # Build Metrics DataFrame
+    # ============================================================
+
+    row = df.iloc[0]
+
+    metrics = {
+        "metric": [
+            "word_count",
+            "token_count",
+            "unique_token_count",
+            "type_token_ratio",
+            "skill_count",
+            "certification_count",
+            "technology_count",
+        ],
+        "value": [
+            row.get("word_count", 0),
+            row.get("token_count", 0),
+            row.get("unique_token_count", 0),
+            row.get("type_token_ratio", 0),
+            len([x for x in str(row.get("skills", "")).split(",") if x.strip()]),
+            len(
+                [x for x in str(row.get("certifications", "")).split(",") if x.strip()]
+            ),
+            len([x for x in str(row.get("technologies", "")).split(",") if x.strip()]),
+        ],
+    }
+
+    metrics_df = pd.DataFrame(metrics)
+
+    # ============================================================
+    # Create metrics file path
+    # ============================================================
+
+    metrics_path = processed_csv_path.parent / "job_posting_metrics.csv"
+
+    metrics_df.to_csv(
+        metrics_path,
+        index=False,
+    )
+
+    LOG.info("Metrics dataset saved.")
+
+    log_path(
+        LOG,
+        "METRICS PATH",
+        metrics_path,
+    )
+
+    LOG.info(f"Processed records: {len(df)}")
+
+    LOG.info("Load complete.")

@@ -73,57 +73,32 @@ def _plot_top_tokens(
     title: str,
     LOG: logging.Logger,
 ) -> None:
-    """Plot a horizontal bar chart of the top N most frequent tokens.
-
-    Args:
-        tokens (list[str]): List of tokens from the cleaned abstract.
-        top_n (int): Number of top tokens to display.
-        output_path (Path): Path to save the chart image.
-        title (str): Chart title.
-        LOG (logging.Logger): The logger instance.
-    """
-    # Count token frequencies
-    # Counter returns a dictionary-like object mapping each token to its count.
-    # .most_common(top_n) returns the top_n most frequent tokens as a list of
-    # (token, count) tuples: [("agents", 3), ("language", 2), ...]
+    """Plot a horizontal bar chart of most frequent tokens."""
     counter = Counter(tokens)
     most_common = counter.most_common(top_n)
 
     if not most_common:
-        LOG.warning("No tokens to plot.")
+        LOG.warning("No tokens available for plotting.")
         return
 
-    # Unpack the list of tuples into two separate lists using zip()
-    # words will be the list of tokens, counts will be the list of their frequencies.
-    # strict=False allows zip to handle cases where there are fewer than top_n tokens without raising an error.
-    words, counts = zip(*most_common, strict=False)
+    words, counts = zip(*most_common)
 
-    # Create horizontal bar chart
-    # Reversing the order puts the most frequent token at the top
-
-    # Use plt.subplots to create a figure and axis object.
-    # figsize sets the size of the figure in inches.
     _, ax = plt.subplots(figsize=(10, 6))
 
-    # barh creates a horizontal bar chart.
-    # The y-values are the tokens (words),
-    # and the x-values are their corresponding counts (frequencies).
-    ax.barh(list(reversed(words)), list(reversed(counts)), color="steelblue")
+    ax.barh(
+        list(reversed(words)),
+        list(reversed(counts)),
+        color="steelblue",
+    )
 
-    # Set labels and title
     ax.set_xlabel("Frequency")
     ax.set_title(title)
 
-    # Adjust layout to prevent clipping of labels and title
     plt.tight_layout()
-
-    # Save the figure to the specified output path with a resolution of 150 DPI.
     plt.savefig(output_path, dpi=150)
-
-    # After saving, close the figure to free up memory and avoid displaying it in interactive environments.
     plt.close()
 
-    LOG.info(f"  Saved bar chart to {output_path}")
+    LOG.info(f"Saved chart to {output_path}")
 
 
 def _plot_wordcloud(
@@ -132,60 +107,34 @@ def _plot_wordcloud(
     title: str,
     LOG: logging.Logger,
 ) -> None:
-    """Generate and save a word cloud from cleaned text.
-
-    Word size reflects token frequency.
-    More frequent words appear larger.
-
-    Args:
-        text (str): Space-joined cleaned token string.
-        output_path (Path): Path to save the word cloud image.
-        title (str): Title logged with the output.
-        LOG (logging.Logger): The logger instance.
-    """
-    if not text or text == "unknown":
+    """Generate and save a word cloud."""
+    if not text:
         LOG.warning("No text available for word cloud.")
         return
 
-    # WordCloud generates the image from a string of space-separated words.
-    # width/height set the image dimensions in pixels.
-    # background_color sets the canvas color.
-    # max_words limits the number of words shown.
     wc = WordCloud(
-        width=800,
-        height=400,
+        width=1000,
+        height=600,
         background_color="white",
-        max_words=80,
-        colormap="viridis",  # or "plasma", "inferno", "magma", etc.
+        max_words=100,
+        colormap="viridis",
     ).generate(text)
 
-    # Use plt.subplots to create a figure and axis object.
-    # figsize sets the size of the figure in inches.
     _, ax = plt.subplots(figsize=(12, 6))
 
-    # imshow displays the generated word cloud image on the axis.
     ax.imshow(wc, interpolation="bilinear")
-
-    # axis("off") hides the axes for a cleaner look.
     ax.axis("off")
+    ax.set_title(title)
 
-    # Set the title of the plot using the provided title argument.
-    ax.set_title(title, fontsize=14)
-
-    # Adjust layout to prevent clipping of labels and title
     plt.tight_layout()
-
-    # Save the figure to the specified output path with a resolution of 150 DPI.
     plt.savefig(output_path, dpi=150)
-
-    # After saving, close the figure to free up memory and avoid displaying it in interactive environments.
     plt.close()
 
-    LOG.info(f"  Saved word cloud to {output_path}")
+    LOG.info(f"Saved word cloud to {output_path}")
 
 
 # ============================================================
-# Section 3. Define Run Analyze Function
+# Section 3. Define Analyze Function
 # ============================================================
 
 
@@ -195,115 +144,113 @@ def run_analyze(
     output_dir: Path = Path("data/processed"),
     top_n: int = 20,
 ) -> None:
-    """Analyze the transformed DataFrame and produce visualizations.
+    """Analyze transformed job posting data and generate visualizations.
 
     Args:
-        df (pd.DataFrame): Analysis-ready DataFrame from Transform stage.
-        LOG (logging.Logger): The logger instance.
-        output_dir (Path): Directory to save visualization outputs.
-        top_n (int): Number of top tokens to show in frequency chart.
+        df (pd.DataFrame):
+            Analysis-ready DataFrame.
+
+        LOG (logging.Logger):
+            Logger instance.
+
+        output_dir (Path):
+            Directory used to save images.
+
+        top_n (int):
+            Number of top tokens to display.
     """
     LOG.info("========================")
     LOG.info("STAGE 04: ANALYZE starting...")
     LOG.info("========================")
 
-    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
     # ============================================================
-    # Phase 4.1: Extract token list and summary stats from DataFrame
-    # ============================================================
-    # The tokens column was stored as a space-joined string for CSV
-    # compatibility. Split it back into a list for frequency analysis.
+    # Phase 4.1: Retrieve Data
     # ============================================================
 
     LOG.info("========================")
-    LOG.info("PHASE 4.1: Extract tokens and summary statistics")
+    LOG.info("PHASE 4.1: Extract analysis fields")
     LOG.info("========================")
 
-    # Get the first (and only) row
     row = df.iloc[0]
 
-    title: str = str(row.get("title", "unknown"))
-    tokens_str: str = str(row.get("tokens", ""))
-    token_count: int = int(row.get("token_count", 0))
-    unique_token_count: int = int(row.get("unique_token_count", 0))
-    type_token_ratio: float = float(row.get("type_token_ratio", 0.0))
-    abstract_word_count: int = int(row.get("abstract_word_count", 0))
-    author_count: int = int(row.get("author_count", 0))
+    job_title = str(row.get("job_title", "unknown"))
 
-    # Split the space-joined token string back into a list
-    tokens: list[str] = tokens_str.split() if tokens_str else []
+    company = str(row.get("company", "unknown"))
 
-    LOG.info(f"  Paper: {title}")
-    LOG.info(f"  Abstract word count (raw):    {abstract_word_count}")
-    LOG.info(f"  Token count (clean):          {token_count}")
-    LOG.info(f"  Unique token count:           {unique_token_count}")
-    LOG.info(f"  Type-token ratio:             {type_token_ratio}")
-    LOG.info(f"  Author count:                 {author_count}")
+    tokens_str = str(row.get("tokens", ""))
+
+    token_count = int(row.get("token_count", 0))
+
+    unique_token_count = int(row.get("unique_token_count", 0))
+
+    type_token_ratio = float(row.get("type_token_ratio", 0.0))
+
+    tokens = tokens_str.split() if tokens_str else []
+
+    LOG.info(f"Job Title: {job_title}")
+    LOG.info(f"Company: {company}")
+    LOG.info(f"Token Count: {token_count}")
+    LOG.info(f"Unique Token Count: {unique_token_count}")
+    LOG.info(f"Type-Token Ratio: {type_token_ratio}")
 
     # ============================================================
-    # Phase 4.2: Frequency distribution - bar chart
-    # ============================================================
-    # A bar chart of the top N tokens gives an immediate sense of
-    # what the text is about.
-    #
-    # Inspect: do the top tokens reflect the actual topic?
-    # If common domain words (e.g. "model", "data") dominate,
-    # consider whether they add signal or should be removed.
+    # Phase 4.2: Token Frequency Chart
     # ============================================================
 
     LOG.info("========================")
-    LOG.info(f"PHASE 4.2: Top {top_n} token frequency - bar chart")
+    LOG.info("PHASE 4.2: Token Frequency Analysis")
     LOG.info("========================")
 
     _plot_top_tokens(
         tokens=tokens,
         top_n=top_n,
-        output_path=output_dir / "case_top_tokens.png",
-        title=f"Top {top_n} Tokens: {title}",
+        output_path=(output_dir / "job_posting_top_tokens.png"),
+        title=f"Top {top_n} Job Posting Terms",
         LOG=LOG,
     )
 
     # ============================================================
-    # Phase 4.3: Word cloud
-    # ============================================================
-    # A word cloud gives a gestalt view of the text.
-    # Larger words appear more frequently.
-    # It is less precise than a bar chart but easier to read at a glance.
-    #
-    # Inspect: does the word cloud match your expectation of the topic?
-    # Surprises here are worth investigating in the token frequency list.
+    # Phase 4.3: Word Cloud
     # ============================================================
 
     LOG.info("========================")
-    LOG.info("PHASE 4.3: Word cloud")
+    LOG.info("PHASE 4.3: Word Cloud")
     LOG.info("========================")
 
     _plot_wordcloud(
         text=tokens_str,
-        output_path=output_dir / "case_wordcloud.png",
-        title=f"Word Cloud: {title}",
+        output_path=(output_dir / "job_posting_wordcloud.png"),
+        title="Job Posting Word Cloud",
         LOG=LOG,
     )
 
     # ============================================================
-    # Phase 4.4: Log top tokens for inline inspection
-    # ============================================================
-    # Even without opening the chart files, the log output lets you
-    # inspect the top tokens directly in the terminal.
-    # This is the text equivalent of looking at the bar chart.
+    # Phase 4.4: Top Tokens
     # ============================================================
 
     LOG.info("========================")
-    LOG.info("PHASE 4.4: Top token summary (inline)")
+    LOG.info("PHASE 4.4: Top Token Summary")
     LOG.info("========================")
 
     counter = Counter(tokens)
-    top_tokens = counter.most_common(top_n)
 
-    LOG.info(f"  Top {top_n} tokens by frequency:")
-    for rank, (word, count) in enumerate(top_tokens, start=1):
-        LOG.info(f"    {rank:>3}. {word:<30} {count}")
+    for rank, (word, count) in enumerate(
+        counter.most_common(top_n),
+        start=1,
+    ):
+        LOG.info(f"{rank:>2}. {word:<25} {count}")
+
+    LOG.info("========================")
+    LOG.info("ANALYSIS COMPLETE")
+    LOG.info("========================")
+
+    LOG.info("Generated visualizations:")
+    LOG.info(f"- {output_dir / 'job_posting_top_tokens.png'}")
+    LOG.info(f"- {output_dir / 'job_posting_wordcloud.png'}")
 
     LOG.info("Sink: visualizations saved to data/processed/")
-    LOG.info("Analysis complete.")

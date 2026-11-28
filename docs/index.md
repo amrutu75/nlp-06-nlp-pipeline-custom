@@ -1,25 +1,15 @@
 # Web Mining and Applied NLP Project Report
 
 Web Mining and Applied NLP | Project 06 | Example Report
-
+Agnes Mrutu
 ## Overview
 
 This project introduces a complete
 natural language processing pipeline
 for analyzing text extracted from web documents.
 
-The objective is to acquire HTML,
-validate document structure,
-extract and clean text,
-engineer NLP features,
-analyze vocabulary patterns,
-and persist the results.
+The objective to investigate which skills, certifications, and technologies are most frequently requested in analytics and data science job postings. To answer this question, I developed an Extract, Validate, Transform, Analyze, and Load (EVTAL) pipeline that collects job postings from Remote OK, extracts relevant information such as job titles, descriptions, and required qualifications, and applies Natural Language Processing (NLP) techniques to identify demand patterns and emerging workforce trends. The analysis aims to provide insights into the qualifications and technical competencies currently sought by employers in the analytics and data science job market.
 
-The project extends the earlier EVTL architecture
-by introducing an explicit Analyze stage.
-
-The resulting architecture is
-Extract, Validate, Transform, Analyze, Load (EVTAL).
 
 ## Tools and Methods
 
@@ -38,8 +28,8 @@ The project uses:
 - Ruff, ty, and pytest for code verification.
 - Zensical and GitHub Pages for published documentation.
 
-The example retrieves an academic paper's
-abstract page from arXiv.
+The example retrieves an job postings data from Remote OK website.
+
 
 The pipeline implements five stages:
 

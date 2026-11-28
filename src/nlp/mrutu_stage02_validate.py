@@ -21,7 +21,6 @@ Edit your Python file to:
 - validate the presence of required HTML elements,
 - confirm the data is usable for your analysis.
 """
-
 # ============================================================
 # Section 1. Setup and Imports
 # ============================================================
@@ -42,70 +41,79 @@ def run_validate(
     """Inspect and validate HTML structure.
 
     Args:
-        html_content (str): The raw HTML content from the Extract stage.
-        LOG (logging.Logger): The logger instance.
+        html_content (str):
+            Raw HTML content from the Extract stage.
+
+        LOG (logging.Logger):
+            Logger instance.
 
     Returns:
-        BeautifulSoup: The validated BeautifulSoup object.
+        BeautifulSoup:
+            Validated BeautifulSoup object.
     """
     LOG.info("========================")
     LOG.info("STAGE 02: VALIDATE starting...")
     LOG.info("========================")
 
     # ============================================================
-    # INSPECT HTML STRUCTURE
+    # Parse HTML
     # ============================================================
+
+    soup = BeautifulSoup(
+        html_content,
+        "html.parser",
+    )
 
     LOG.info("HTML STRUCTURE INSPECTION:")
 
-    # Parse the HTML content using BeautifulSoup
-    soup = BeautifulSoup(html_content, "html.parser")
-
-    # Log the type of the top-level HTML structure.
     LOG.info(f"Top-level type: {type(soup).__name__}")
 
-    # Log the top-level elements in the HTML document
     LOG.info(
-        f"Top-level elements: {[element.name for element in soup.find_all(recursive=False)]}"
+        f"Top-level elements: "
+        f"{[element.name for element in soup.find_all(recursive=False)]}"
     )
 
     # ============================================================
-    # VALIDATE EXPECTATIONS
+    # Validate Basic Structure
     # ============================================================
 
-    # Check for expected structural elements
-    title = soup.find("h1", class_="title")
-    authors = soup.find("div", class_="authors")
-    abstract = soup.find("blockquote", class_="abstract")
-    subjects = soup.find("div", class_="subheader")
-    dateline = soup.find("div", class_="dateline")
+    job_title = soup.find(["h1", "h2"])
 
-    LOG.info("VALIDATE: Title found: %s", title is not None)
-    LOG.info("VALIDATE: Authors found: %s", authors is not None)
-    LOG.info("VALIDATE: Abstract found: %s", abstract is not None)
-    LOG.info("VALIDATE: Subjects found: %s", subjects is not None)
-    LOG.info("VALIDATE: Dateline found: %s", dateline is not None)
+    page_text = soup.get_text(
+        separator=" ",
+        strip=True,
+    )
+
+    LOG.info(
+        "VALIDATE: Job title found: %s",
+        job_title is not None,
+    )
+
+    LOG.info(
+        "VALIDATE: Text length: %s characters",
+        len(page_text),
+    )
+
+    # ============================================================
+    # Validation Checks
+    # ============================================================
 
     missing = []
-    if not title:
-        missing.append("title")
-    if not authors:
-        missing.append("authors")
-    if not abstract:
-        missing.append("abstract")
-    if not subjects:
-        missing.append("subjects")
-    if not dateline:
-        missing.append("dateline")
+
+    if not job_title:
+        missing.append("job_title")
+
+    if not page_text:
+        missing.append("page_text")
 
     if missing:
         raise ValueError(
-            f"VALIDATE: Required elements missing: {missing}. "
+            f"VALIDATE: Required content missing: {missing}. "
             "Page structure may have changed."
         )
 
     LOG.info("VALIDATE: HTML structure is valid.")
+
     LOG.info("Sink: validated BeautifulSoup object")
 
-    # Return the validated BeautifulSoup object for use in the next stage.
     return soup

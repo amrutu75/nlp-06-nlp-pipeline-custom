@@ -42,9 +42,13 @@ Run from root project folder with:
 
 import logging
 
-from datafun_toolkit.logger import get_logger, log_header, log_path
+from datafun_toolkit.logger import (
+    get_logger,
+    log_header,
+    log_path,
+)
 
-from nlp.config import (
+from nlp.mrutu_config import (
     DATA_PATH,
     HTTP_REQUEST_HEADERS,
     PAGE_URL,
@@ -54,17 +58,20 @@ from nlp.config import (
     RAW_PATH,
     ROOT_PATH,
 )
-from nlp.stage01_extract import run_extract
-from nlp.stage02_validate import run_validate
-from nlp.stage03_transform import run_transform
-from nlp.stage04_analyze import run_analyze
-from nlp.stage05_load import run_load
+from nlp.mrutu_stage01_extract import run_extract
+from nlp.mrutu_stage02_validate import run_validate
+from nlp.mrutu_stage03_transform import run_transform
+from nlp.mrutu_stage04_analyze import run_analyze
+from nlp.mrutu_stage05_load import run_load
 
 # ============================================================
 # Section 2. Configure Logging
 # ============================================================
 
-LOG: logging.Logger = get_logger("CI", level="DEBUG")
+LOG: logging.Logger = get_logger(
+    "CI",
+    level="DEBUG",
+)
 
 
 # ============================================================
@@ -74,18 +81,32 @@ LOG: logging.Logger = get_logger("CI", level="DEBUG")
 
 def main() -> None:
     """Main function for the EVTAL pipeline."""
-    log_header(LOG, "Module 6: EVTAL PIPELINE - WEB DOCUMENTS (HTML)")
+    log_header(
+        LOG,
+        "Module 6: EVTAL PIPELINE - WEB DOCUMENTS (HTML)",
+    )
+
     LOG.info("START PIPELINE")
 
-    RAW_PATH.mkdir(parents=True, exist_ok=True)
-    PROCESSED_PATH.mkdir(parents=True, exist_ok=True)
+    RAW_PATH.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    PROCESSED_PATH.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
     log_path(LOG, "ROOT_PATH", ROOT_PATH)
     log_path(LOG, "DATA_PATH", DATA_PATH)
     log_path(LOG, "RAW_PATH", RAW_PATH)
     log_path(LOG, "PROCESSED_PATH", PROCESSED_PATH)
 
-    # EXTRACT
+    # ============================================================
+    # STAGE 01: EXTRACT
+    # ============================================================
+
     html_content = run_extract(
         source_url=PAGE_URL,
         http_request_headers=HTTP_REQUEST_HEADERS,
@@ -93,25 +114,39 @@ def main() -> None:
         LOG=LOG,
     )
 
-    # VALIDATE
+    # ============================================================
+    # STAGE 02: VALIDATE
+    # ============================================================
+
     validated_soup = run_validate(
         html_content=html_content,
         LOG=LOG,
     )
 
-    # TRANSFORM
+    # ============================================================
+    # STAGE 03: TRANSFORM
+    # ============================================================
+
     df = run_transform(
         soup=validated_soup,
         LOG=LOG,
     )
 
-    # ANALYZE
+    # ============================================================
+    # STAGE 04: ANALYZE
+    # ============================================================
+
+    LOG.info("CALLING ANALYZE STAGE")
+
     run_analyze(
         df=df,
         LOG=LOG,
     )
 
-    # LOAD
+    # ============================================================
+    # STAGE 05: LOAD
+    # ============================================================
+
     run_load(
         df=df,
         processed_csv_path=PROCESSED_CSV_PATH,
@@ -124,7 +159,7 @@ def main() -> None:
 
 
 # ============================================================
-# Section 4. Run Main Function when This File is Executed
+# Section 4. Run Main Function
 # ============================================================
 
 if __name__ == "__main__":
